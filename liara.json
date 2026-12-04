@@ -1,0 +1,5 @@
+{
+  "platform": "node",
+  "app": "atenain-app",
+  "port": 3000
+}
