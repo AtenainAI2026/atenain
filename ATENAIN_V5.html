@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آتناین | استودیو هوش مصنوعی عکس و ویدیو</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: #f8fafc;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .logo { font-size: 22px; font-weight: bold; color: #38bdf8; }
+    .coins-box {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid #38bdf8;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      color: #7dd3fc;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #334155;
+      color: #cbd5e1;
+      font-size: 15px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: linear-gradient(90deg, #0284c7, #6366f1);
+      color: #fff;
+      font-weight: bold;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    label { display: block; margin-bottom: 8px; font-size: 14px; color: #cbd5e1; }
+    textarea, select, input[type="file"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-family: inherit;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    .action-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #10b981, #059669);
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .buy-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .result-box {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .result-box img, .result-box video {
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      margin-top: 10px;
+    }
+    .status-msg {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .status-error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
+    .status-info { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border: 1px solid #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">✨ آتناین (Atenain)</div>
+      <div class="coins-box">موجودی: <span id="coinCount">5</span> سکه</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('image')">🖼️ ساخت تصویر (۲ سکه)</button>
+      <button class="tab-btn" onclick="switchTab('video')">🎬 تبدیل عکس به ویدیو (۱۵ سکه)</button>
+    </div>
+
+    <!-- بخش ساخت تصویر -->
+    <div id="tab-image" class="section active">
+      <label>توضیح تصویر (به فارسی یا انگلیسی بنویسید):</label>
+      <textarea id="imgPrompt" rows="3" placeholder="مثلاً: یک قلعه شیشه‌ای در میان ابرها هنگام غروب آفتاب..."></textarea>
+
+      <label>سبک تصویر:</label>
+      <select id="imgStyle">
+        <option value="realistic, photorealistic">واقع‌گرایانه (Realistic)</option>
+        <option value="cinematic, dramatic lighting">سینمایی (Cinematic)</option>
+        <option value="anime, studio ghibli style">انیمه و کارتونی (Anime)</option>
+        <option value="3d render, unreal engine">سه‌بعدی (3D Render)</option>
+      </select>
+
+      <label>ابعاد تصویر:</label>
+      <select id="imgRatio">
+        <option value="1:1">مربع (1:1 - پست اینستاگرام)</option>
+        <option value="9:16">عمودی (9:16 - استوری و ریلز)</option>
+        <option value="16:9">افقی (16:9 - یوتیوب و دسکتاپ)</option>
+      </select>
+
+      <button id="btnGenImg" class="action-btn" onclick="generateImage()">✨ ساخت تصویر (۲ سکه)</button>
+    </div>
+
+    <!-- بخش تبدیل عکس به ویدیو -->
+    <div id="tab-video" class="section">
+      <label>۱. عکس خود را انتخاب کنید:</label>
+      <input type="file" id="videoImgInput" accept="image/*" />
+
+      <label>۲. توضیح حرکت ویدیو (اختیاری):</label>
+      <textarea id="videoPrompt" rows="2" placeholder="مثلاً: حرکت آرام دوربین به جلو، وزش باد در موها و لبخند..."></textarea>
+
+      <button id="btnGenVid" class="action-btn" onclick="generateVideo()">🎬 ساخت ویدیو ۵ ثانیه‌ای (۱۵ سکه)</button>
+    </div>
+
+    <button class="buy-btn" onclick="buyCoins()">💳 خرید ۵۰ سکه (۵۰,۰۰۰ تومان)</button>
+
+    <div id="statusBox" class="status-msg"></div>
+    <div id="resultBox" class="result-box"></div>
+  </div>
+
+  <script>
+    let coins = parseInt(localStorage.getItem('atenain_coins'));
+    if (isNaN(coins)) {
+      coins = 5;
+      localStorage.setItem('atenain_coins', coins);
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('payment') === 'success') {
+      coins += 50;
+      localStorage.setItem('atenain_coins', coins);
+      window.history.replaceState({}, document.title, '/');
+      alert('پرداخت با موفقیت انجام شد! ۵۰ سکه به حساب شما اضافه شد.');
+    }
+
+    function updateCoinsUI() {
+      document.getElementById('coinCount').innerText = coins;
+      localStorage.setItem('atenain_coins', coins);
+    }
+    updateCoinsUI();
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      if (tab === 'image') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('tab-image').classList.add('active');
+      } else {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('tab-video').classList.add('active');
+      }
+      hideStatus();
+    }
+
+    function showStatus(msg, isError = false) {
+      const box = document.getElementById('statusBox');
+      box.innerText = msg;
+      box.className = 'status-msg ' + (isError ? 'status-error' : 'status-info');
+      box.style.display = 'block';
+    }
+
+    function hideStatus() {
+      document.getElementById('statusBox').style.display = 'none';
+    }
+
+    async function generateImage() {
+      const prompt = document.getElementById('imgPrompt').value.trim();
+      if (!prompt) return showStatus('لطفاً توضیح تصویر را بنویسید.', true);
+      if (coins < 2) return showStatus('موجودی سکه کافی نیست! برای ساخت تصویر به ۲ سکه نیاز دارید.', true);
+
+      const btn = document.getElementById('btnGenImg');
+      btn.disabled = true;
+      showStatus('⏳ در حال طراحی تصویر توسط هوش مصنوعی... لطفاً چند ثانیه صبر کنید.');
+
+      try {
+        const res = await fetch('/api/generate-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt,
+            style: document.getElementById('imgStyle').value,
+            aspectRatio: document.getElementById('imgRatio').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'خطا در ساخت تصویر');
+
+        coins -= 2;
+        updateCoinsUI();
+        hideStatus();
+        document.getElementById('resultBox').innerHTML = `<img src="${data.imageUrl}" alt="Generated Image" /><br><a href="${data.imageUrl}" target="_blank" style="color:#38bdf8; display:inline-block; margin-top:8px;">دانلود تصویر با کیفیت اصلی</a>`;
+      } catch (err) {
+        showStatus(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+      });
+    }
+
+    async function generateVideo() {
+      const fileInput = document.getElementById('videoImgInput');
+      if (!fileInput.files || !fileInput.files[0]) {
+        return showStatus('لطفاً ابتدا یک عکس از گوشی یا سیستم انتخاب کنید.', true);
+      }
+      if (coins < 15) {
+        return showStatus('موجودی سکه کافی نیست! برای تبدیل عکس به ویدیو به ۱۵ سکه نیاز دارید.', true);
+      }
+
+      const btn = document.getElementById('btnGenVid');
+      btn.disabled = true;
+      showStatus('🎬 در حال تبدیل عکس به ویدیو... این فرآیند حدود ۴۵ تا ۶۰ ثانیه طول می‌کشد، لطفاً صفحه را نبندید.');
+
+      try {
+        const base64Image = await fileToBase64(fileInput.files[0]);
+        const prompt = document.getElementById('videoPrompt').value.trim();
+
+        const res = await fetch('/api/generate-video', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageBase64: base64Image, prompt })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'خطا در ساخت ویدیو');
+
+        coins -= 15;
+        updateCoinsUI();
+        hideStatus();
