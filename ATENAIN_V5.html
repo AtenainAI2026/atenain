@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آتناین | هوش مصنوعی</title>
+<style>
+body{font-family:Tahoma,sans-serif;background:#0f172a;color:#fff;margin:0;padding:15px}
+.box{max-width:550px;margin:auto;background:#1e293b;padding:20px;border-radius:15px}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:12px;margin-bottom:15px}
+.tabs{display:flex;gap:8px;margin-bottom:15px}
+.tab{flex:1;padding:10px;border:0;border-radius:8px;background:#334155;color:#cbd5e1;cursor:pointer}
+.tab.on{background:#0284c7;color:#fff;font-weight:bold}
+.sec{display:none}.sec.on{display:block}
+textarea,select,input{width:100%;box-sizing:border-box;padding:10px;margin:6px 0 14px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff}
+.btn{width:100%;padding:12px;border:0;border-radius:8px;background:#10b981;color:#fff;font-weight:bold;cursor:pointer}
+.buy{width:100%;margin-top:10px;padding:10px;border:1px solid #f59e0b;border-radius:8px;background:transparent;color:#fbbf24;cursor:pointer}
+#msg{margin-top:10px;padding:10px;border-radius:8px;display:none;background:#334155}
+#res img,#res video{max-width:100%;border-radius:10px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="top"><b style="color:#38bdf8;font-size:20px">✨ آتناین</b><span>موجودی: <b id="c">5</b> سکه</span></div>
+<div class="tabs">
+<button class="tab on" onclick="st(0)">🖼️ ساخت تصویر (۲ سکه)</button>
+<button class="tab" onclick="st(1)">🎬 عکس به ویدیو (۱۵ سکه)</button>
+</div>
+<div id="s0" class="sec on">
+<textarea id="ip" rows="3" placeholder="توضیح تصویر را بنویسید..."></textarea>
+<select id="is"><option value="realistic">واقع‌گرایانه</option><option value="cinematic">سینمایی</option><option value="anime">انیمه</option></select>
+<select id="ir"><option value="1:1">مربع 1:1</option><option value="9:16">عمودی 9:16</option><option value="16:9">افقی 16:9</option></select>
+<button class="btn" id="bi" onclick="gi()">✨ ساخت تصویر</button>
+</div>
+<div id="s1" class="sec">
+<input type="file" id="vf" accept="image/*">
+<textarea id="vp" rows="2" placeholder="توضیح حرکت ویدیو..."></textarea>
+<button class="btn" id="bv" onclick="gv()">🎬 ساخت ویدیو ۵ ثانیه‌ای</button>
+</div>
+<button class="buy" onclick="bc()">💳 خرید ۵۰ سکه (۵۰ هزار تومان)</button>
+<div id="msg"></div><div id="res"></div>
+</div>
+<script>
+let c=parseInt(localStorage.getItem('atenain_coins'));if(isNaN(c))c=5;
+if(new URLSearchParams(location.search).get('payment')==='success'){c+=50;history.replaceState({},'','/');alert('۵۰ سکه اضافه شد!');}
+function uc(){document.getElementById('c').innerText=c;localStorage.setItem('atenain_coins',c);}uc();
+function st(i){document.querySelectorAll('.tab').forEach((t,x)=>t.classList.toggle('on',x===i));document.querySelectorAll('.sec').forEach((s,x)=>s.classList.toggle('on',x===i));}
+function sm(t){let m=document.getElementById('msg');m.innerText=t;m.style.display='block';}
+async function gi(){
+let p=document.getElementById('ip').value.trim();if(!p)return sm('توضیح را بنویسید');if(c<2)return sm('سکه کافی نیست');
+document.getElementById('bi').disabled=true;sm('⏳ در حال ساخت تصویر...');
+try{
+let r=await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:p,style:document.getElementById('is').value,aspectRatio:document.getElementById('ir').value})});
+let d=await r.json();if(!r.ok)throw new Error(d.error);
+c-=2;uc();document.getElementById('msg').style.display='none';
+document.getElementById('res').innerHTML='<img src="'+d.imageUrl+'">';
+}catch(e){sm(e.message);}finally{document.getElementById('bi').disabled=false;}
+}
+async function gv(){
+let f=document.getElementById('vf').files[0];if(!f)return sm('یک عکس انتخاب کنید');if(c<15)return sm('۱۵ سکه لازم است');
+document.getElementById('bv').disabled=true;sm('🎬 در حال ساخت ویدیو (حدود ۱ دقیقه)...');
+let b64=await new Promise(r=>{let fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);});
+try{
+let r=await fetch('/api/generate-video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({imageBase64:b64,prompt:document.getElementById('vp').value})});
+let d=await r.json();if(!r.ok)throw new Error(d.error);
+c-=15;uc();document.getElementById('msg').style.display='none';
+let v=document.createElement('video');v.src=d.videoUrl;v.controls=true;v.autoplay=true;
+document.getElementById('res').innerHTML='';document.getElementById('res').appendChild(v);
+}catch(e){sm(e.message);}finally{document.getElementById('bv').disabled=false;}
+}
+async function bc(){
+sm('⏳ اتصال به زرین‌پال...');
+let r=await fetch('/api/pay',{method:'POST'});let d=await r.json();
+if(d.url)location.href=d.url;else sm(d.error||'خطا');
+}
+</script>
+</body>
+</html>
