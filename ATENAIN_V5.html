@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آتناین | Atenain AI</title>
+<style>
+body{margin:0;background:#0b0f19;color:#f8fafc;font-family:tahoma,sans-serif}
+header{background:#131a2a;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #232d45}
+.wallet{background:#1e293b;padding:8px 12px;border-radius:10px;display:flex;gap:10px;align-items:center}
+.btn-buy{background:#10b981;color:#052e16;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;cursor:pointer}
+main{max-width:700px;margin:20px auto;padding:0 15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#131a2a;padding:6px;border-radius:12px;margin-bottom:20px}
+.tab-btn{background:none;color:#94a3b8;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer}
+.tab-btn.active{background:#6366f1;color:#fff}
+.panel{display:none;background:#131a2a;padding:20px;border-radius:14px;border:1px solid #232d45}
+.panel.active{display:block}
+textarea,select,input{width:100%;background:#0f172a;border:1px solid #232d45;color:#fff;padding:10px;border-radius:8px;margin:8px 0 15px;box-sizing:border-box}
+.upload-box{border:2px dashed #232d45;padding:20px;text-align:center;border-radius:10px;cursor:pointer;margin:8px 0 15px;background:#0f172a}
+.btn{width:100%;background:#6366f1;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px}
+.btn:disabled{opacity:0.5}
+.res{margin-top:20px;text-align:center;display:none}
+.res img,.res video{width:100%;border-radius:10px}
+.dl{display:inline-block;margin-top:10px;background:#1e293b;color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none}
+.msg{margin-top:12px;color:#fbbf24;text-align:center;font-size:14px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;padding:15px}
+.modal.active{display:flex}
+.m-box{background:#131a2a;padding:20px;border-radius:14px;max-width:380px;width:100%}
+.pkg{display:flex;justify-content:space-between;background:#0f172a;padding:12px;border-radius:10px;margin-bottom:10px;cursor:pointer;border:1px solid #232d45}
+</style>
+</head>
+<body>
+<header>
+  <strong>آتناین | Atenain AI</strong>
+  <div class="wallet">
+    <span>موجودی: <b id="cDisp" style="color:#fbbf24">20</b> سکه</span>
+    <button class="btn-buy" onclick="document.getElementById('m').classList.add('active')">+ خرید سکه</button>
+  </div>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab-btn active" id="t1" onclick="tab(1)">🎨 ساخت تصویر (۲ سکه)</button>
+    <button class="tab-btn" id="t2" onclick="tab(2)">🎬 عکس به ویدیو (۱۵ سکه)</button>
+  </div>
+  <div id="p1" class="panel active">
+    <label>توصیف تصویر:</label>
+    <textarea id="ip" rows="3" placeholder="مثلاً: A futuristic city in Iran, 8k..."></textarea>
+    <label>ابعاد:</label>
+    <select id="ir">
+      <option value="square_hd">مربعی (1:1)</option>
+      <option value="landscape_16_9">افقی (16:9)</option>
+      <option value="portrait_16_9">عمودی (9:16)</option>
+    </select>
+    <button class="btn" id="bi" onclick="genImg()">✨ ساخت تصویر (کسر ۲ سکه)</button>
+    <div class="msg" id="si"></div>
+    <div class="res" id="ri"><img id="oi"><br><a id="di" class="dl" download="img.png" target="_blank">⬇️ دانلود تصویر</a></div>
+  </div>
+  <div id="p2" class="panel">
+    <label>۱. انتخاب تصویر:</label>
+    <div class="upload-box" onclick="document.getElementById('fi').click()">
+      <span id="ut">📁 برای انتخاب عکس کلیک کنید</span>
+      <input type="file" id="fi" accept="image/*" style="display:none" onchange="up(event)">
+      <img id="pv" style="max-width:100%;max-height:200px;display:none;margin-top:10px;border-radius:8px">
+    </div>
+    <label>۲. دستور حرکت (اختیاری):</label>
+    <input type="text" id="vp" placeholder="مثلاً: Cinematic camera zoom in...">
+    <button class="btn" id="bv" onclick="genVid()">🎥 ساخت ویدیو (کسر ۱۵ سکه)</button>
+    <div class="msg" id="sv"></div>
+    <div class="res" id="rv"><video id="ov" controls autoplay loop></video><br><a id="dv" class="dl" download="vid.mp4" target="_blank">⬇️ دانلود ویدیو</a></div>
+  </div>
+</main>
+<div class="modal" id="m">
+  <div class="m-box">
+    <h3>خرید سکه</h3>
+    <div class="pkg" onclick="pay(49000,30)"><span>۳۰ سکه</span><b style="color:#10b981">۴۹,۰۰۰ تومان</b></div>
+    <div class="pkg" onclick="pay(99000,75)"><span>۷۵ سکه</span><b style="color:#10b981">۹۹,۰۰۰ تومان</b></div>
+    <div class="pkg" onclick="pay(199000,180)"><span>۱۸۰ سکه</span><b style="color:#10b981">۱۹۹,۰۰۰ تومان</b></div>
+    <button class="btn" style="background:#334155" onclick="document.getElementById('m').classList.remove('active')">بستن</button>
+  </div>
+</div>
+<script>
+let coins = parseInt(localStorage.getItem('ac')) || 20;
+const upd = () => { document.getElementById('cDisp').innerText = coins; localStorage.setItem('ac', coins); };
+upd();
+const q = new URLSearchParams(location.search);
+if(q.get('payment')==='success'){ coins += parseInt(q.get('coins')||0); upd(); alert('پرداخت موفق بود!'); history.replaceState({},'','/'); }
+function tab(n){
+  document.getElementById('t1').className = n===1?'tab-btn active':'tab-btn';
+  document.getElementById('t2').className = n===2?'tab-btn active':'tab-btn';
+  document.getElementById('p1').className = n===1?'panel active':'panel';
+  document.getElementById('p2').className = n===2?'panel active':'panel';
+}
+async function genImg(){
+  const prompt = document.getElementById('ip').value.trim();
+  if(!prompt) return alert('متن را وارد کنید');
+  if(coins<2) return alert('سکه کافی نیست');
+  const b = document.getElementById('bi'), s = document.getElementById('si');
+  b.disabled=true; s.innerText='⏳ در حال ساخت تصویر...';
+  try{
+    const r = await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspect_ratio:document.getElementById('ir').value})});
+    const d = await r.json();
+    if(d.success){ coins-=2; upd(); document.getElementById('oi').src=d.imageUrl; document.getElementById('di').href=d.imageUrl; document.getElementById('ri').style.display='block'; s.innerText='✅ انجام شد!'; }
+    else s.innerText='❌ '+(d.error||'خطا');
+  }catch(e){ s.innerText='❌ خطای ارتباط'; }
+  b.disabled=false;
+}
+let img64 = null;
+function up(e){
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ev => { img64=ev.target.result; const p=document.getElementById('pv'); p.src=img64; p.style.display='inline-block'; document.getElementById('ut').innerText='✅ عکس انتخاب شد'; };
+  rd.readAsDataURL(f);
+}
+async function genVid(){
+  if(!img64) return alert('عکس را انتخاب کنید');
+  if(coins<15) return alert('حداقل ۱۵ سکه نیاز است');
+  const b = document.getElementById('bv'), s = document.getElementById('sv');
+  b.disabled=true; s.innerText='⏳ در حال ساخت ویدیو (حدود ۱ دقیقه)...';
+  try{
+    const r = await fetch('/api/generate-video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image_url:img64,prompt:document.getElementById('vp').value})});
+    const d = await r.json();
+    if(d.success){ coins-=15; upd(); document.getElementById('ov').src=d.videoUrl; document.getElementById('dv').href=d.videoUrl; document.getElementById('rv').style.display='block'; s.innerText='✅ ویدیو آماده شد!'; }
+    else s.innerText='❌ '+(d.error||'خطا');
+  }catch(e){ s.innerText='❌ خطای ارتباط'; }
+  b.disabled=false;
+}
+async function pay(amount,coins){
+  const r = await fetch('/api/payment/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount,coins})});
+  const d = await r.json();
+  if(d.payUrl) location.href=d.payUrl; else alert('خطا در درگاه');
+}
+</script>
+</body>
+</html>
